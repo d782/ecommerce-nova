@@ -1,0 +1,28 @@
+{
+  "name": "ecommerce-store",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm run start:dev --workspace=apps/backend",
+    "start:backend": "npm run start:prod --workspace=apps/backend",
+    "build:backend": "npm run build --workspace=apps/backend",
+    "test:backend": "npm run test --workspace=apps/backend",
+    "test:e2e:backend": "npm run test:e2e --workspace=apps/backend",
+    "lint:backend": "npm run lint --workspace=apps/backend",
+    "dev:frontend": "npm run dev --workspace=apps/frontend",
+    "dev:frontend:prod": "npm run dev:prod --workspace=apps/frontend",
+    "build:frontend": "npm run build --workspace=apps/frontend",
+    "build:frontend:dev": "npm run build:dev --workspace=apps/frontend",
+    "lint:frontend": "npm run lint --workspace=apps/frontend",
+    "test:frontend": "npm run test --workspace=apps/frontend",
+    "preview:frontend": "npm run preview --workspace=apps/frontend",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:cov": "npm run test:cov --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}

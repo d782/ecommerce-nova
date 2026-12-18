@@ -1,0 +1,490 @@
+{
+  "info": {
+    "name": "Store Monorepo API",
+    "description": "Colección de endpoints para la API de la tienda (Products y Transactions/Orders) con respuestas estándar { success, message, data, meta }.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Verifica que el servidor backend responda correctamente."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": \"Hello World!\",\n  \"meta\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Create Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.id) {",
+                  "  pm.collectionVariables.set('productId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Audífonos Bluetooth Pro\",\n  \"units\": 15,\n  \"description\": \"Audífonos inalámbricos con cancelación activa de ruido y 30h de batería.\",\n  \"price\": 249900,\n  \"imageUrl\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            },
+            "description": "Crea un nuevo producto y guarda automáticamente su `id` en la variable de colección `productId`."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Product created successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"name\": \"Audífonos Bluetooth Pro\",\n    \"units\": 15,\n    \"description\": \"Audífonos inalámbricos con cancelación activa de ruido y 30h de batería.\",\n    \"price\": 249900,\n    \"imageUrl\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800\"\n  },\n  \"meta\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Products (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página (entero >= 1, por defecto 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Cantidad por página (entero entre 1 y 100, por defecto 10)"
+                }
+              ]
+            },
+            "description": "Lista los productos paginados ordenados por `id`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Products retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"name\": \"Audífonos Bluetooth Pro\",\n      \"units\": 15,\n      \"description\": \"Audífonos inalámbricos con cancelación activa de ruido y 30h de batería.\",\n      \"price\": 249900,\n      \"imageUrl\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productId}}"]
+            },
+            "description": "Obtiene un producto específico por su UUID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Product retrieved successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"name\": \"Audífonos Bluetooth Pro\",\n    \"units\": 15,\n    \"description\": \"Audífonos inalámbricos con cancelación activa de ruido y 30h de batería.\",\n    \"price\": 249900,\n    \"imageUrl\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800\"\n  },\n  \"meta\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"units\": 20,\n  \"price\": 229900\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productId}}"]
+            },
+            "description": "Actualiza parcialmente uno o más campos de un producto."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Product updated successfully\",\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"name\": \"Audífonos Bluetooth Pro\",\n    \"units\": 20,\n    \"description\": \"Audífonos inalámbricos con cancelación activa de ruido y 30h de batería.\",\n    \"price\": 229900,\n    \"imageUrl\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800\"\n  },\n  \"meta\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productId}}"]
+            },
+            "description": "Elimina un producto por su UUID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Product deleted successfully\",\n  \"data\": null,\n  \"meta\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Get Customer by Email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/customers/maria@example.com",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "maria@example.com"]
+            },
+            "description": "Obtiene un cliente por su correo electrónico (clave única)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Customer retrieved successfully\",\n  \"data\": {\n    \"id\": \"880e8400-e29b-41d4-a716-446655440010\",\n    \"name\": \"María Gómez\",\n    \"email\": \"maria@example.com\",\n    \"phone\": \"+57 300 123 4567\",\n    \"country\": \"Colombia\",\n    \"city\": \"Medellín\",\n    \"address\": \"Calle 10 # 43A - 25, Apto 302\"\n  },\n  \"meta\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Get Acceptance Tokens",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/acceptance-tokens",
+              "host": ["{{baseUrl}}"],
+              "path": ["payments", "acceptance-tokens"]
+            },
+            "description": "Obtiene los tokens prefirmados de aceptación (endUserPolicy y personalDataAuth) desde la pasarela de pagos externa."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Acceptance tokens retrieved successfully\",\n  \"data\": {\n    \"endUserPolicy\": {\n      \"acceptanceToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n      \"permalink\": \"https://cdn.example.com/terms.pdf\",\n      \"type\": \"END_USER_POLICY\"\n    },\n    \"personalDataAuth\": {\n      \"acceptanceToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n      \"permalink\": \"https://cdn.example.com/privacy.pdf\",\n      \"type\": \"PERSONAL_DATA_AUTH\"\n    }\n  },\n  \"meta\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transactions (Orders)",
+      "item": [
+        {
+          "name": "Create Transaction (PENDING)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.transactionId) {",
+                  "  pm.collectionVariables.set('transactionId', json.data.transactionId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Clave única para garantizar idempotencia y evitar compras duplicadas"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2,\n  \"name\": \"María Gómez\",\n  \"country\": \"Colombia\",\n  \"city\": \"Medellín\",\n  \"address\": \"Calle 10 # 43A - 25, Apto 302\",\n  \"email\": \"maria@example.com\",\n  \"phone\": \"+57 300 123 4567\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions"]
+            },
+            "description": "Valida producto y stock, calcula productAmount, baseFee (5000), deliveryFee (3000) y totalAmount en backend, crea la orden en estado PENDING y guarda `transactionId` automáticamente en las variables de colección."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Transaction created successfully\",\n  \"data\": {\n    \"transactionId\": \"660e8400-e29b-41d4-a716-446655440001\",\n    \"productId\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"quantity\": 2,\n    \"productAmount\": 499800,\n    \"baseFee\": 5000,\n    \"deliveryFee\": 3000,\n    \"totalAmount\": 507800,\n    \"status\": \"PENDING\",\n    \"name\": \"María Gómez\",\n    \"country\": \"Colombia\",\n    \"city\": \"Medellín\",\n    \"address\": \"Calle 10 # 43A - 25, Apto 302\",\n    \"email\": \"maria@example.com\",\n    \"phone\": \"+57 300 123 4567\",\n    \"paymentReference\": null\n  },\n  \"meta\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Transaction by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{transactionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions", "{{transactionId}}"]
+            },
+            "description": "Consulta el estado actual de una transacción y su entrega asociada."
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Transaction",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"4532015112830366\",\n  \"cardHolder\": \"María Gómez\",\n  \"expiry\": \"08/29\",\n  \"cvc\": \"123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/{{transactionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions", "{{transactionId}}"]
+            },
+            "description": "Procesa el pago de una transacción en estado PENDING mediante el puerto de pasarela (actualmente stub retornando DECLINED). En una sola transacción de BD actualiza estado y paymentReference; si es APPROVED, descuenta el stock del producto y crea el registro en deliveries."
+          },
+          "response": [
+            {
+              "name": "200 OK (DECLINED - stub actual)",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Transaction processed successfully\",\n  \"data\": {\n    \"order\": {\n      \"transactionId\": \"660e8400-e29b-41d4-a716-446655440001\",\n      \"productId\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"quantity\": 2,\n      \"productAmount\": 499800,\n      \"baseFee\": 5000,\n      \"deliveryFee\": 3000,\n      \"totalAmount\": 507800,\n      \"status\": \"DECLINED\",\n      \"name\": \"María Gómez\",\n      \"country\": \"Colombia\",\n      \"city\": \"Medellín\",\n      \"address\": \"Calle 10 # 43A - 25, Apto 302\",\n      \"email\": \"maria@example.com\",\n      \"phone\": \"+57 300 123 4567\",\n      \"paymentReference\": \"pay-stub-660e8400-e29b-41d4-a716-446655440001\"\n    },\n    \"delivery\": null\n  },\n  \"meta\": null\n}"
+            },
+            {
+              "name": "200 OK (APPROVED)",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Transaction processed successfully\",\n  \"data\": {\n    \"order\": {\n      \"transactionId\": \"660e8400-e29b-41d4-a716-446655440001\",\n      \"productId\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"quantity\": 2,\n      \"productAmount\": 499800,\n      \"baseFee\": 5000,\n      \"deliveryFee\": 3000,\n      \"totalAmount\": 507800,\n      \"status\": \"APPROVED\",\n      \"name\": \"María Gómez\",\n      \"country\": \"Colombia\",\n      \"city\": \"Medellín\",\n      \"address\": \"Calle 10 # 43A - 25, Apto 302\",\n      \"email\": \"maria@example.com\",\n      \"phone\": \"+57 300 123 4567\",\n      \"paymentReference\": \"pay-tx-123456\"\n    },\n    \"delivery\": {\n      \"id\": \"770e8400-e29b-41d4-a716-446655440002\",\n      \"transactionId\": \"660e8400-e29b-41d4-a716-446655440001\",\n      \"productId\": \"550e8400-e29b-41d4-a716-446655440000\",\n      \"quantity\": 2,\n      \"name\": \"María Gómez\",\n      \"country\": \"Colombia\",\n      \"city\": \"Medellín\",\n      \"address\": \"Calle 10 # 43A - 25, Apto 302\",\n      \"email\": \"maria@example.com\",\n      \"phone\": \"+57 300 123 4567\",\n      \"status\": \"ASSIGNED\"\n    }\n  },\n  \"meta\": null\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
