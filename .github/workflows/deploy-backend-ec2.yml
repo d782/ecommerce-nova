@@ -109,7 +109,7 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
           CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
-          BACKEND_PORT: ${{ vars.BACKEND_PORT || '3000' }}
+          BACKEND_PORT: ${{ vars.BACKEND_PORT || '80' }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DB_SSL: ${{ vars.DB_SSL || 'true' }}
           DB_SYNCHRONIZE: ${{ vars.DB_SYNCHRONIZE || 'false' }}
@@ -120,7 +120,7 @@ jobs:
         run: |
           ENV_B64=$(cat <<EOF | base64 -w 0
           NODE_ENV=production
-          PORT=${BACKEND_PORT}
+          PORT=3000
           DATABASE_URL=${DATABASE_URL}
           DB_SSL=${DB_SSL}
           DB_SYNCHRONIZE=${DB_SYNCHRONIZE}
@@ -164,7 +164,7 @@ jobs:
             --name "$CONTAINER_NAME" \
             --restart unless-stopped \
             --env-file "$APP_DIR/.env" \
-            -p "${BACKEND_PORT}:${BACKEND_PORT}" \
+            -p "${BACKEND_PORT}:3000" \
             "$IMAGE_TAG"
 
           docker logout ghcr.io
